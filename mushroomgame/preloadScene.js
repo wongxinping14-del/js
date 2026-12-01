@@ -23,69 +23,66 @@ class preloadScene extends Phaser.Scene {
         // Load start screen image
         this.load.image('startBg', 'assets/start.png');
 
-        // Load player fox image
-        this.load.image('foxPlayer', 'assets/Fox_player.png');
+        // Load game over screen image
+        this.load.image('gameOverImg', 'assets/gameOverScreen.png');
+
+        // Load heart icon for player lives
+        this.load.image('heartIcon', 'assets/HeartIcon.png');
+
+        // Load player fox spritesheet (6 columns x 4 rows, 256x256 frames)
+        this.load.spritesheet(
+            'foxPlayer',
+            'assets/fox.player.png',
+            {
+                frameWidth: 256,
+                frameHeight: 256,
+            }
+        );
     }
 
     create () {
 
         console.log("preloadScene")
 
-        // Crop player frames out of the Fox_player sprite sheet
-        const foxPlayerTexture = this.textures.get('foxPlayer');
-
-        foxPlayerTexture.add('down', 0, 58, 0, 140, 128);
-        foxPlayerTexture.add('up', 0, 44, 128, 140, 128);
-        foxPlayerTexture.add('left', 0, 51, 640, 140, 128);
-
-        // Walk frames cropped from the sheet
-        const walkDownX = [51, 217, 385, 550, 712, 871, 1033, 1202, 1368];
-        const walkLeftX = [50, 219, 385, 548, 713, 881, 1042, 1206, 1363];
-        const walkUpX = [42, 215, 377, 536, 698, 861];
-
-        walkDownX.forEach((x, i) => {
-            foxPlayerTexture.add('walk-down-' + i, 0, x, 512, 140, 128);
-        });
-
-        walkLeftX.forEach((x, i) => {
-            foxPlayerTexture.add('walk-left-' + i, 0, x, 640, 140, 128);
-        });
-
-        walkUpX.forEach((x, i) => {
-            foxPlayerTexture.add('walk-up-' + i, 0, x, 128, 140, 128);
-        });
-
+        // Row 0 = down, row 1 = up, row 2 = left, row 3 = right
         if (!this.anims.exists('fox-walk-down')) {
             this.anims.create({
                 key: 'fox-walk-down',
-                frames: this.anims.generateFrameNames('foxPlayer', {
-                    prefix: 'walk-down-',
+                frames: this.anims.generateFrameNumbers('foxPlayer', {
                     start: 0,
-                    end: 8,
+                    end: 5,
                 }),
-                frameRate: 9,
+                frameRate: 8,
                 repeat: -1,
             });
 
             this.anims.create({
                 key: 'fox-walk-up',
-                frames: this.anims.generateFrameNames('foxPlayer', {
-                    prefix: 'walk-up-',
-                    start: 0,
-                    end: 5,
+                frames: this.anims.generateFrameNumbers('foxPlayer', {
+                    start: 6,
+                    end: 11,
                 }),
-                frameRate: 7,
+                frameRate: 8,
                 repeat: -1,
             });
 
             this.anims.create({
                 key: 'fox-walk-left',
-                frames: this.anims.generateFrameNames('foxPlayer', {
-                    prefix: 'walk-left-',
-                    start: 0,
-                    end: 8,
+                frames: this.anims.generateFrameNumbers('foxPlayer', {
+                    start: 12,
+                    end: 17,
                 }),
-                frameRate: 9,
+                frameRate: 8,
+                repeat: -1,
+            });
+
+            this.anims.create({
+                key: 'fox-walk-right',
+                frames: this.anims.generateFrameNumbers('foxPlayer', {
+                    start: 18,
+                    end: 23,
+                }),
+                frameRate: 8,
                 repeat: -1,
             });
         }

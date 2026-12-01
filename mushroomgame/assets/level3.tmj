@@ -215,6 +215,18 @@
                  "width":0,
                  "x":1159.49772909431,
                  "y":841.57093240716
+                }, 
+                {
+                 "height":38.4304207119741,
+                 "id":40,
+                 "name":"sign",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":109.223300970874,
+                 "x":101.132686084142,
+                 "y":68.7702265372168
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -405,7 +417,7 @@
          "y":0
         }],
  "nextlayerid":13,
- "nextobjectid":40,
+ "nextobjectid":41,
  "orientation":"orthogonal",
  "renderorder":"right-down",
  "tiledversion":"1.12.2",

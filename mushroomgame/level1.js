@@ -26,7 +26,6 @@ class level1 extends Phaser.Scene {
     });
 
 
-
     // Load mushroom spritesheet
     this.load.spritesheet("mushroom", "assets/mushroom.png", {
       frameWidth: 48,
@@ -152,21 +151,22 @@ class level1 extends Phaser.Scene {
       return;
     }
 
-    // Create player (FoX_player image)
+    // Create player (fox.player image)
     this.player = this.physics.add.sprite(
       start.x,
       start.y,
       "foxPlayer",
-      "down"
+      0
     );
 
     this.player.setCollideWorldBounds(true);
 
     // Collision box at the fox's feet (before scaling, so it scales too)
-    this.player.body.setSize(72, 56);
-    this.player.body.setOffset(34, 71);
+    // Full-character collision box so the debug box matches the fox
+    this.player.body.setSize(172, 198);
+    this.player.body.setOffset(74, 42);
 
-    this.player.setScale(0.5);
+    this.player.setScale(0.32);
 
     this.lastDirection = "down";
 
@@ -353,6 +353,25 @@ class level1 extends Phaser.Scene {
     this.healthText.setScrollFactor(0);
     this.healthText.setDepth(100);
 
+    // Hide the HP text and show heart icons instead
+    this.healthText.setVisible(false);
+
+    this.heartIcons = [];
+
+    for (let i = 0; i < 3; i++) {
+      const heart = this.add.image(
+        758 - i * 42,
+        45,
+        "heartIcon"
+      );
+
+      heart.setDisplaySize(40, 40);
+      heart.setScrollFactor(0);
+      heart.setDepth(100);
+
+      this.heartIcons.push(heart);
+    }
+
     // -----------------------------
     // SIGN POPUP ("hello")
     // -----------------------------
@@ -521,16 +540,33 @@ class level1 extends Phaser.Scene {
 
       console.log("Player was defeated by the frogs!");
 
-      // Restart the level after a short pause
-      this.time.delayedCall(1200, () => {
-        this.scene.restart();
-      });
+      // Show the game over screen (press R to restart)
+      this.showGameOver();
     }
   }
 
-  setPlayerFrame(moving = false) {
-    const flipX = this.lastDirection === "right";
+  showGameOver() {
+    const { width, height } = this.scale;
 
+    const gameOver = this.add
+      .image(width / 2, height / 2, "gameOverImg")
+      .setDisplaySize(width, height)
+      .setScrollFactor(0)
+      .setDepth(300)
+      .setAlpha(0);
+
+    this.tweens.add({
+      targets: gameOver,
+      alpha: 1,
+      duration: 400,
+    });
+
+    this.input.keyboard.once("keydown-R", () => {
+      this.scene.restart();
+    });
+  }
+
+  setPlayerFrame(moving = false) {
     if (moving) {
       let animKey = "fox-walk-left";
 
@@ -538,31 +574,42 @@ class level1 extends Phaser.Scene {
         animKey = "fox-walk-down";
       } else if (this.lastDirection === "up") {
         animKey = "fox-walk-up";
+      } else if (this.lastDirection === "right") {
+        animKey = "fox-walk-right";
       }
 
-      this.player.setFlipX(flipX);
+      this.player.setFlipX(false);
       this.player.anims.play(animKey, true);
       return;
     }
 
-    let frame = "left";
+    let frame = 12;
 
-    if (this.lastDirection === "up") {
-      frame = "up";
-    } else if (this.lastDirection === "down") {
-      frame = "down";
+    if (this.lastDirection === "down") {
+      frame = 0;
+    } else if (this.lastDirection === "up") {
+      frame = 6;
+    } else if (this.lastDirection === "right") {
+      frame = 18;
     }
 
     this.player.anims.stop();
 
-    if (this.player.frame.name !== frame) {
+    if (Number(this.player.frame.name) !== frame) {
       this.player.setFrame(frame);
     }
 
-    this.player.setFlipX(flipX);
+    this.player.setFlipX(false);
   }
 
   update() {
+    // Keep the heart icons in sync with the player's health
+    if (this.heartIcons) {
+      this.heartIcons.forEach((heart, index) => {
+        heart.setVisible(index < this.health);
+      });
+    }
+
     if (!this.player || !this.cursors) return;
 
     // Stop movement after transition starts
@@ -680,8 +727,6 @@ class level1 extends Phaser.Scene {
       !this.isTransitioning
     ) {
       this.isTransitioning = true;
-
-
 
       console.log("Level 1 Completed!");
 
